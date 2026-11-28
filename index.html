@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Audiovisual">
+<link rel="stylesheet" href="fontes.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
@@ -78,9 +79,9 @@ nav.tabs button[aria-current=true]{color:var(--acc)}
 .paperscale{transform-origin:top left}
 .sheet{width:210mm;background:#fff;color:#111;position:relative;box-shadow:0 1px 3px rgba(0,0,0,.25);background-size:210mm 297mm;background-repeat:repeat-y}
 .sheet .pagebreaks{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(297mm - 1px),rgba(200,55,30,.55) calc(297mm - 1px),rgba(200,55,30,.55) 297mm)}
-.doc{font:11.5pt/1.5 Georgia,"Times New Roman",serif;color:#111;text-align:justify;hyphens:auto}
-.doc h1{font:700 13.5pt/1.3 Georgia,"Times New Roman",serif;text-align:center;margin:0 0 14pt;text-transform:uppercase}
-.doc h4{font:700 11.5pt/1.4 Georgia,serif;margin:12pt 0 3pt;break-after:avoid}
+.doc{font-family:var(--docf,Georgia,"Times New Roman",serif);font-size:var(--docs,11.5pt);line-height:1.5;color:#111;text-align:justify;hyphens:auto}
+.doc h1{font-family:inherit;font-weight:700;font-size:1.17em;line-height:1.3;text-align:center;margin:0 0 14pt;text-transform:uppercase}
+.doc h4{font-family:inherit;font-weight:700;font-size:1em;line-height:1.4;margin:12pt 0 3pt;break-after:avoid}
 .doc p{margin:0 0 6pt}
 .doc .falta{background:#ffe9a8;color:#7a4b00}
 .doc .local{margin-top:16pt;text-align:right}
@@ -149,13 +150,22 @@ dialog .in{padding:18px}
     <div class="btns"><button class="btn ghost" id="bAddX">+ Adicionar cláusula</button></div>
    </div>
    <div class="card">
-    <h3>Assinatura e papel</h3>
+    <h3>Papel timbrado e fonte</h3>
+    <label for="g-timb">Papel timbrado</label>
+    <div style="display:flex;gap:8px"><select id="g-timb" style="flex:1"></select><label for="tbFile" class="btn" style="white-space:nowrap">+ Novo</label></div>
+    <p class="muted" style="margin:6px 0 0">Toque em <b>+ Novo</b> para anexar outro timbrado (imagem ou PDF). Ele fica salvo e aparece nesta lista.</p>
+    <div class="row">
+     <div><label for="g-fonte">Fonte do contrato</label><select id="g-fonte"></select></div>
+     <div><label for="g-tam">Tamanho da letra</label><select id="g-tam"></select></div>
+    </div>
+   </div>
+   <div class="card">
+    <h3>Assinatura</h3>
     <div class="row">
      <div><label for="g-cidade">Cidade (para data e assinatura)</label><input id="g-cidade" placeholder="Ex.: Serra Talhada - PE"></div>
      <div><label for="g-data">Data do contrato</label><input id="g-data" type="date"></div>
     </div>
     <label for="g-foro">Foro (comarca para resolver disputas)</label><input id="g-foro" placeholder="Ex.: Serra Talhada/PE">
-    <label for="g-timb">Papel timbrado</label><select id="g-timb"></select>
     <label class="chk"><input type="checkbox" id="g-test"> Incluir duas testemunhas</label>
    </div>
   </div>
@@ -261,7 +271,7 @@ const openDB=()=>new Promise(r=>{try{const q=indexedDB.open(DBN,1);q.onupgradene
 const get=k=>new Promise(r=>{if(!idb){try{r(JSON.parse(localStorage.getItem(DBN+k)))}catch(e){r(null)}return}const t=idb.transaction(ST).objectStore(ST).get(k);t.onsuccess=()=>r(t.result??null);t.onerror=()=>r(null)});
 const put=(k,v)=>new Promise(r=>{if(!idb){try{localStorage.setItem(DBN+k,JSON.stringify(v))}catch(e){toast('Sem espaço para salvar')}r();return}const t=idb.transaction(ST,'readwrite');t.objectStore(ST).put(v,k);t.oncomplete=r;t.onerror=()=>{toast('Não foi possível salvar');r()}});
 
-const S={partes:[],timb:[],hist:[],meus:[],cfg:{cidade:'',foro:'',test:false,timb:'',num:'num',ext:false},cur:null};
+const S={partes:[],timb:[],hist:[],meus:[],cfg:{cidade:'',foro:'',test:false,timb:'',num:'num',ext:false,fonte:'georgia',tam:'11.5'},cur:null};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -382,7 +392,7 @@ function inputFor(f,v,pre){const id=(pre||'f-')+f.k;v=v??'';
 const fieldsHtml=(fs,vals,pre)=>`<div class="row">`+fs.map(f=>`<div style="${f.t==='area'||f.t==='sel'?'grid-column:1/-1':''}"><label for="${(pre||'f-')+f.k}">${esc(f.l)}</label>${inputFor(f,vals[f.k],pre)}</div>`).join('')+`</div>`;
 function sideHtml(side,role,pid){const p=S.partes.find(x=>x.id===pid)||{};const q=(k,l,full)=>`<div style="${full?'grid-column:1/-1':''}"><label for="ps-${side}-${k}">${l}</label><input id="ps-${side}-${k}" data-ps="${side}" data-pf="${k}" value="${esc(p[k]||'')}"></div>`;
  return`<div class="side"><h4>${esc(role)}</h4><label for="p-${side}">Escolher alguém já cadastrado</label><select id="p-${side}">${partyOpts(pid)}</select><div class="row">${q('nome','Nome completo / razão social',1)}${q('doc','CPF ou CNPJ')}${q('prof','Profissão (opcional)')}${q('endereco','Onde reside (endereço completo)',1)}</div></div>`}
-function renderNovo(){const c=S.cur,t=tplById(c.tpl);
+function renderNovo(){const c=S.cur,t=tplById(c.tpl);renderFont();
  $('tplName').textContent=t?t.nome:'Escolha um modelo';$('tplToggle').hidden=!t;$('tplToggle').textContent=tplOpen?'Fechar':'Trocar';renderTplPicker();
  $('basics').innerHTML=fieldsHtml(BASIC,c.vals,'b-');
  const [PA,PB]=t?papeis(t,c.vals):['CONTRATANTE','CONTRATADO(A)'];
@@ -396,7 +406,11 @@ function renderNovo(){const c=S.cur,t=tplById(c.tpl);
 function renderXtras(){const c=S.cur;$('xtras').innerHTML=(c.extras||[]).map((x,i)=>`<div class="xtra"><label for="x-t-${i}">Título da cláusula</label><input id="x-t-${i}" data-xi="${i}" data-xf="t" value="${esc(x.t)}" placeholder="Ex.: DO FIGURINO"><label for="x-x-${i}">Texto</label><textarea id="x-x-${i}" data-xi="${i}" data-xf="x" rows="3" placeholder="Escreva a cláusula. Pode usar CONTRATANTE e CONTRATADO normalmente.">${esc(x.x)}</textarea><div class="btns" style="margin-top:8px"><button class="btn danger" data-xdel="${i}">Remover</button></div></div>`).join('')||'<p class="muted" style="margin:0">Nenhuma. Use para algo que os modelos não cobrem.</p>'}
 let saveT;function saveParties(){clearTimeout(saveT);saveT=setTimeout(()=>{put('partes',S.partes);renderPartes()},500)}
 function curTimb(){return S.timb.find(x=>x.id===S.cur.timb)||null}
-function renderPreview(){const c=S.cur,doc=$('doc'),tb=curTimb(),sh=$('sheet');
+const FONTES=[['georgia','Clássica (Georgia)','Georgia,"Times New Roman",serif'],['times','Times New Roman','Tinos,"Times New Roman",serif'],['garamond','Garamond','"EB Garamond",Garamond,serif'],['arial','Arial','Arimo,Arial,sans-serif'],['calibri','Calibri','Carlito,Calibri,sans-serif'],['montserrat','Montserrat','Montserrat,sans-serif']];
+const TAMS=['10','10.5','11','11.5','12','12.5','13'];
+function applyFont(){const f=FONTES.find(x=>x[0]===(S.cfg.fonte||'georgia'))||FONTES[0];document.documentElement.style.setProperty('--docf',f[2]);document.documentElement.style.setProperty('--docs',(S.cfg.tam||'11.5')+'pt')}
+function renderFont(){$('g-fonte').innerHTML=FONTES.map(f=>`<option value="${f[0]}" style="font-family:${f[2].replace(/"/g,"'")}"${f[0]===(S.cfg.fonte||'georgia')?' selected':''}>${f[1]}</option>`).join('');$('g-tam').innerHTML=TAMS.map(t=>`<option value="${t}"${t===(S.cfg.tam||'11.5')?' selected':''}>${t.replace('.',',')} pt${t==='11.5'?' (padrão)':''}</option>`).join('')}
+function renderPreview(){applyFont();const c=S.cur,doc=$('doc'),tb=curTimb(),sh=$('sheet');
  if(!c.tpl){doc.innerHTML='<h1>Seu contrato aparece aqui</h1><p style="text-align:center">Escolha um modelo para começar.</p>';}
  else if(c.html&&!editing)doc.innerHTML=c.html;else if(!editing)doc.innerHTML=build(c);
  const m=tb?tb.m:{t:25,b:25,l:22,r:22};
@@ -429,7 +443,8 @@ $('v-novo').addEventListener('input',e=>{const el=e.target,c=S.cur;
 let warned=false;function warnOnce(){if(S.cur.html&&!warned){warned=true;warnEdits()}}
 $('v-novo').addEventListener('change',e=>{const el=e.target,c=S.cur;
  if(el.id==='p-a'||el.id==='p-b'){if(el.value==='__new'){c[el.id==='p-a'?'a':'b']='';warnOnce();renderNovo();$(el.id==='p-a'?'ps-a-nome':'ps-b-nome').focus();return}c[el.id==='p-a'?'a':'b']=el.value;warnOnce();renderNovo()}
- if(el.id==='g-timb'){c.timb=el.value;renderPreview()}});
+ if(el.id==='g-timb'){c.timb=el.value;renderPreview()}
+ if(el.id==='g-fonte'||el.id==='g-tam'){S.cfg.fonte=$('g-fonte').value;S.cfg.tam=$('g-tam').value;put('cfg',S.cfg);renderPreview()}});
 $('partySel').addEventListener('click',e=>{if(e.target.id==='bSwap'){const c=S.cur;[c.a,c.b]=[c.b,c.a];warnOnce();renderNovo()}});
 $('bAddX').onclick=()=>{S.cur.extras=S.cur.extras||[];S.cur.extras.push({t:'',x:''});renderXtras();const i=S.cur.extras.length-1;$('x-t-'+i).focus()};
 $('xtras').addEventListener('click',e=>{const b=e.target.closest('[data-xdel]');if(!b)return;S.cur.extras.splice(+b.dataset.xdel,1);renderXtras();renderPreview()});
@@ -442,7 +457,7 @@ $('bPdf').onclick=()=>{if(editing)toggleEdit();const c=S.cur;if(!c.tpl)return to
  $('printArea').innerHTML=(tb?`<img class="pbg" src="${tb.img}" alt="">`:'')+`<table class="pt"><thead><tr><td><div style="height:${m.t}mm"></div></td></tr></thead><tfoot><tr><td><div style="height:${m.b}mm"></div></td></tr></tfoot><tbody><tr><td><div class="doc" style="padding:0 ${m.r}mm 0 ${m.l}mm">${html}</div></td></tr></tbody></table>`;
  const old=document.title;const A=S.partes.find(p=>p.id===c.a),B=S.partes.find(p=>p.id===c.b);const other=(c.a===c.me?B:A)||A||B;document.title=(tplById(c.tpl).nome+' - '+(other?.nome||'')).replace(/[\\/:*?"<>|]/g,'');
  const done=()=>{document.title=old};window.addEventListener('afterprint',done,{once:true});
- const imgs=[...$('printArea').querySelectorAll('img')];Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>{try{window.print()}catch(e){toast('Este navegador não abriu a impressão')}})};
+ const imgs=[...$('printArea').querySelectorAll('img')];Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>{try{if(window.AndroidApp)AndroidApp.print(document.title||'Contrato');else window.print()}catch(e){toast('Este navegador não abriu a impressão')}})};
 
 /* ---------- histórico ---------- */
 function renderHist(){const el=$('histList');if(!S.hist.length){el.innerHTML='<div class="empty">Nenhum contrato salvo ainda. Monte um na aba Novo e toque em Salvar.</div>';return}
@@ -474,7 +489,7 @@ $('tbFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
  try{if(f.type==='application/pdf'){await loadPdfJs();const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;const pg=await pdf.getPage(1);const vp=pg.getViewport({scale:1});const sc=1240/vp.width;const v2=pg.getViewport({scale:sc});const cv=document.createElement('canvas');cv.width=v2.width;cv.height=v2.height;await pg.render({canvasContext:cv.getContext('2d'),viewport:v2}).promise;data=await toA4(await loadImg(cv.toDataURL()))}
   else{const url=URL.createObjectURL(f);data=await toA4(await loadImg(url));URL.revokeObjectURL(url)}}
  catch(err){toast(f.type==='application/pdf'?'Para PDF é preciso internet no envio. Ou envie uma imagem (print) do timbrado.':'Não consegui ler esse arquivo');return}
- const t={id:uid(),nome:f.name.replace(/\.[^.]+$/,''),img:data,m:{t:40,b:30,l:22,r:22}};S.timb.push(t);if(!S.cfg.timb){S.cfg.timb=t.id;await put('cfg',S.cfg)}if(!S.cur.timb)S.cur.timb=t.id;await put('timb',S.timb);renderTimb();renderNovo();toast('Timbrado salvo. Ajuste as margens abaixo.')};
+ const t={id:uid(),nome:f.name.replace(/\.[^.]+$/,''),img:data,m:{t:40,b:30,l:22,r:22}};S.timb.push(t);if(!S.cfg.timb){S.cfg.timb=t.id;await put('cfg',S.cfg)}if(!S.cur.timb)S.cur.timb=t.id;await put('timb',S.timb);renderTimb();renderNovo();S.cur.timb=t.id;renderNovo();renderPreview();toast(document.getElementById('v-timb').hidden?'Timbrado anexado e escolhido. Margens: aba Timbrado.':'Timbrado salvo. Ajuste as margens abaixo.')};
 function renderTimb(){const el=$('tbList');if(!S.timb.length){el.innerHTML='<div class="empty">Nenhum timbrado ainda. Sem timbrado, o contrato sai em folha branca.</div>';return}
  el.innerHTML=S.timb.map(t=>`<div class="item" style="align-items:flex-start;flex-wrap:wrap"><img class="tbthumb" src="${t.img}" alt=""><div class="t" style="min-width:200px"><label for="tn-${t.id}" style="margin-top:0">Nome</label><input id="tn-${t.id}" data-tbn="${t.id}" value="${esc(t.nome)}"><div class="row" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[['t','Topo'],['b','Rodapé'],['l','Esq.'],['r','Dir.']].map(([k,l])=>`<div><label for="tm-${t.id}-${k}">${l} (mm)</label><input id="tm-${t.id}-${k}" data-tbm="${t.id}" data-mk="${k}" inputmode="numeric" value="${t.m[k]}"></div>`).join('')}</div><p class="muted" style="margin:6px 0 0">Margens: espaço livre para o texto não ficar em cima do cabeçalho e do rodapé do timbrado.</p><div class="btns"><button class="btn ghost" data-tbdef="${t.id}">${S.cfg.timb===t.id?'★ Padrão':'Tornar padrão'}</button><button class="btn danger" data-tbdel="${t.id}">Apagar</button></div></div></div>`).join('')}
 $('tbList').addEventListener('input',async e=>{const el=e.target;if(el.dataset.tbn){S.timb.find(t=>t.id===el.dataset.tbn).nome=el.value}else if(el.dataset.tbm){const n=parseFloat(el.value);if(isNaN(n))return;S.timb.find(t=>t.id===el.dataset.tbm).m[el.dataset.mk]=n}else return;await put('timb',S.timb);renderNovo()});
@@ -493,7 +508,7 @@ $('myTplList').onclick=async e=>{const b=e.target.closest('button');if(!b)return
 /* ---------- padrões e cópia ---------- */
 function renderCfg(){$('d-cidade').value=S.cfg.cidade||'';$('d-foro').value=S.cfg.foro||'';$('d-test').checked=!!S.cfg.test;$('d-num').value=S.cfg.num||'num';$('d-ext').checked=!!S.cfg.ext}
 ['d-cidade','d-foro','d-test','d-num','d-ext'].forEach(id=>$(id).addEventListener('input',async()=>{S.cfg.cidade=$('d-cidade').value;S.cfg.foro=$('d-foro').value;S.cfg.test=$('d-test').checked;S.cfg.num=$('d-num').value;S.cfg.ext=$('d-ext').checked;await put('cfg',S.cfg);renderPreview()}));
-$('bExport').onclick=()=>{const data=JSON.stringify({app:'meus-contratos',v:1,partes:S.partes,timb:S.timb,hist:S.hist,meus:S.meus,cfg:S.cfg});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='contratos-backup-'+hoje()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
+$('bExport').onclick=()=>{const data=JSON.stringify({app:'meus-contratos',v:1,partes:S.partes,timb:S.timb,hist:S.hist,meus:S.meus,cfg:S.cfg});if(window.AndroidApp){AndroidApp.saveFile('contratos-backup-'+hoje()+'.json',data);return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='contratos-backup-'+hoje()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
 $('impFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='meus-contratos')throw 0;for(const k of['partes','timb','hist','meus','cfg']){if(d[k]){S[k]=d[k];await put(k,d[k])}}S.cur=blank();renderAll();toast('Cópia restaurada')}catch(err){toast('Arquivo de cópia inválido')}};
 
 /* ---------- navegação ---------- */
@@ -505,7 +520,7 @@ const net=()=>{$('offline').textContent=navigator.onLine?'':'offline'};addEventL
 /* ---------- início ---------- */
 (async()=>{await openDB();for(const k of['partes','timb','hist','meus']){S[k]=(await get(k))||[]}S.cfg={...S.cfg,...((await get('cfg'))||{})};
  S.cur=blank();setTpl('audiovisual');renderAll();net();
- if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+ if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.AndroidApp){navigator.serviceWorker.register('sw.js').catch(()=>{})}
  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})})();
 }
 </script>
