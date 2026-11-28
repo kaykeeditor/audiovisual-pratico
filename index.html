@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Audiovisual com Prático</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#1d1d1b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Audiovisual">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+/* VOICE work: ferramenta de bolso, sóbria
+   IDEA a mesa de um cartório: papel timbrado, carimbo, assinatura
+   PICTURE a folha A4 com o timbrado, desenhada grande, mudando enquanto preenche
+   COLOUR pedra #e7e4df, tinta #1d1d1b, tijolo #c8371e (carimbo), folhas brancas
+   TYPE fonte do sistema (funciona sem internet); contrato em serifa
+   LAYOUT celular: barra de abas embaixo, uma coluna. Computador: formulário à esquerda, folha à direita */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#24211e);--ink:light-dark(#1d1d1b,#eeeae4);--mute:light-dark(#5f5a53,#a39c92);--line:light-dark(#d3cec6,#3a3530);--acc:light-dark(#c8371e,#ff6a4d);--accink:#fff;--soft:light-dark(#f4f2ee,#1e1b18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+.side{border:1px solid var(--line);border-radius:10px;padding:4px 12px 12px;margin-top:12px}
+.side h4{margin:10px 0 0;font-size:15px}
+.opt{border-top:1px solid var(--line);padding:6px 0 10px}
+.opt:first-of-type{border-top:0}
+.opt .chk{margin-top:6px;font-weight:600}
+.opt .body{padding-left:32px}
+.xtra{border:1px solid var(--line);border-radius:10px;padding:4px 12px 12px;margin-top:10px}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+header{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg);padding:calc(10px + env(safe-area-inset-top,0px)) max(5vw,16px) 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:19px;margin:0;letter-spacing:-.01em;flex:1}
+.seal{width:30px;height:30px;border-radius:50%;border:2.5px solid var(--acc);display:grid;place-items:center;color:var(--acc);font-weight:800;font-size:13px;transform:rotate(-12deg)}
+main{padding:16px max(5vw,16px,env(safe-area-inset-left,0px)) 24px;max-width:1240px;margin:0 auto}
+.view[hidden]{display:none}
+h2{font-size:30px;line-height:1.08;letter-spacing:-.02em;margin:6px 0 14px}
+h3{font-size:17px;margin:0 0 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input,select,textarea{width:100%;font:16px/1.35 inherit;font-family:inherit;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:11px 12px;min-height:46px}
+textarea{min-height:80px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:1px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:0 12px}
+.btn{appearance:none;border:1px solid var(--ink);background:var(--panel);color:var(--ink);font:600 15px/1 inherit;font-family:inherit;padding:0 16px;min-height:46px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.btn.ghost{border-color:var(--line)}
+.btn.danger{color:var(--acc);border-color:var(--line)}
+.btn:active{transform:translateY(1px)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.muted{color:var(--mute);font-size:14px}
+.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;margin:12px 0 0}
+.chk input{width:22px;min-height:22px;height:22px;accent-color:var(--acc)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs button{appearance:none;border:0;background:none;color:var(--mute);font:600 12px/1.2 inherit;font-family:inherit;padding:8px 2px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;min-height:60px}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button[aria-current=true]{color:var(--acc)}
+.tplgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px;margin-bottom:6px}
+.tpl{appearance:none;text-align:left;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:12px;font:inherit;color:var(--ink);cursor:pointer;min-height:56px}
+.tpl b{display:block;font-size:15px}
+.tpl span{font-size:13px;color:var(--mute)}
+.tpl[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.cat{font-size:14px;font-weight:700;margin:14px 0 6px}
+.pickbar{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.pickbar b{font-size:18px}
+.list .item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.list .item:last-child{border-bottom:0}
+.item .t{flex:1}
+.item .t b{display:block}
+.tag{font-size:12px;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:20px;padding:1px 8px;margin-left:6px;white-space:nowrap}
+.empty{padding:18px;text-align:center;color:var(--mute);border:1.5px dashed var(--line);border-radius:10px}
+.split{display:grid;gap:16px}
+@media(min-width:960px){.split{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.split .stick{position:sticky;top:70px}}
+.paperwrap{background:light-dark(#cfc9c0,#0f0e0c);border-radius:12px;padding:12px;overflow:hidden}
+.paperscale{transform-origin:top left}
+.sheet{width:210mm;background:#fff;color:#111;position:relative;box-shadow:0 1px 3px rgba(0,0,0,.25);background-size:210mm 297mm;background-repeat:repeat-y}
+.sheet .pagebreaks{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(297mm - 1px),rgba(200,55,30,.55) calc(297mm - 1px),rgba(200,55,30,.55) 297mm)}
+.doc{font:11.5pt/1.5 Georgia,"Times New Roman",serif;color:#111;text-align:justify;hyphens:auto}
+.doc h1{font:700 13.5pt/1.3 Georgia,"Times New Roman",serif;text-align:center;margin:0 0 14pt;text-transform:uppercase}
+.doc h4{font:700 11.5pt/1.4 Georgia,serif;margin:12pt 0 3pt;break-after:avoid}
+.doc p{margin:0 0 6pt}
+.doc .falta{background:#ffe9a8;color:#7a4b00}
+.doc .local{margin-top:16pt;text-align:right}
+.doc .ass{display:grid;grid-template-columns:1fr 1fr;gap:28pt 24pt;margin-top:34pt;break-inside:avoid}
+.doc .ass.um{grid-template-columns:1fr;max-width:62%;margin-left:auto;margin-right:auto}
+.doc .ass.um+.ass.um{margin-top:30pt}
+.doc table.pay{width:100%;border-collapse:collapse;margin:4pt 0 8pt;font-size:10pt;line-height:1.3;text-align:left;break-inside:avoid}
+.doc table.pay th,.doc table.pay td{border:1px solid #444;padding:4pt 5pt;vertical-align:top}
+.doc table.pay th{background:#eee}
+.doc table.pay td:last-child{white-space:nowrap;text-align:right}
+.doc table.pay tr.tot td{font-weight:700}
+.doc .ass div{border-top:1px solid #111;padding-top:4pt;text-align:center;font-size:10.5pt;line-height:1.35}
+.doc .ass small{display:block;font-size:9pt}
+.doc[contenteditable=true]{outline:2px dashed var(--acc);outline-offset:4px}
+.editing-note{display:none;color:var(--acc);font-size:14px;margin:8px 0 0}
+.editing .editing-note{display:block}
+.tbthumb{width:64px;height:90px;object-fit:cover;border:1px solid var(--line);border-radius:4px;background:#fff}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;z-index:9;max-width:90vw}
+dialog{border:0;border-radius:14px;padding:0;width:min(560px,94vw);max-height:90vh;background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog .in{padding:18px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;appearance:none;border:0;background:var(--soft);color:var(--ink);font:600 15px inherit;font-family:inherit;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#printArea{display:none}
+@media print{
+ @page{size:A4;margin:0}
+ html,body{background:#fff!important;padding:0!important}
+ body>*:not(#printArea){display:none!important}
+ #printArea{display:block!important}
+ #printArea .pbg{position:fixed;top:0;left:0;width:210mm;height:297mm;object-fit:fill;z-index:0}
+ #printArea table.pt{position:relative;z-index:1;width:210mm;border-collapse:collapse}
+ #printArea table.pt>*>tr>td{padding:0}
+ .doc .falta{background:none;color:#111}
+}
+</style>
+</head>
+<body>
+<header><div class="seal">§</div><h1>Audiovisual com Prático</h1><span class="muted" id="offline" style="color:inherit;opacity:.7;font-size:13px"></span></header>
+
+<main>
+<!-- NOVO CONTRATO -->
+<section class="view" id="v-novo">
+ <div class="split">
+  <div>
+   <div class="card">
+    <h3>Perguntas básicas</h3>
+    <div id="basics"></div>
+    <div id="partySel"></div>
+    <p class="muted" style="margin:10px 0 0">O que você digitar aqui fica salvo na aba <b>Partes</b> e aparece para escolher da próxima vez.</p>
+   </div>
+   <div class="card" id="tplCard">
+    <div class="pickbar"><div><span class="muted">Tipo de contrato</span><br><b id="tplName">Escolha um modelo</b></div><button class="btn ghost" id="tplToggle">Trocar</button></div>
+    <div id="tplPicker"></div>
+   </div>
+   <div class="card">
+    <h3>Detalhes do contrato</h3>
+    <div id="fields"></div>
+   </div>
+   <div class="card">
+    <h3>Cláusulas opcionais</h3>
+    <p class="muted" style="margin-top:0">Marque o que entra no contrato. Os textos se ajustam ao que você preencher.</p>
+    <div id="opts"></div>
+    <h3 style="margin-top:16px">Cláusulas extras</h3>
+    <div id="xtras"></div>
+    <div class="btns"><button class="btn ghost" id="bAddX">+ Adicionar cláusula</button></div>
+   </div>
+   <div class="card">
+    <h3>Assinatura e papel</h3>
+    <div class="row">
+     <div><label for="g-cidade">Cidade (para data e assinatura)</label><input id="g-cidade" placeholder="Ex.: Serra Talhada - PE"></div>
+     <div><label for="g-data">Data do contrato</label><input id="g-data" type="date"></div>
+    </div>
+    <label for="g-foro">Foro (comarca para resolver disputas)</label><input id="g-foro" placeholder="Ex.: Serra Talhada/PE">
+    <label for="g-timb">Papel timbrado</label><select id="g-timb"></select>
+    <label class="chk"><input type="checkbox" id="g-test"> Incluir duas testemunhas</label>
+   </div>
+  </div>
+  <div class="stick">
+   <div class="card" id="prevCard">
+    <div class="pickbar"><h3 style="margin:0">Prévia</h3><span class="muted">linha vermelha = troca de página (aprox.)</span></div>
+    <div class="paperwrap" id="paperwrap" style="margin-top:10px"><div class="paperscale" id="paperscale"><div class="sheet" id="sheet"><div class="pagebreaks"></div><div class="doc" id="doc"></div></div></div></div>
+    <p class="editing-note">Modo edição: toque no texto da folha e altere o que quiser. Depois toque em <b>Concluir edição</b>.</p>
+    <div class="btns">
+     <button class="btn pri" id="bPdf">Gerar PDF</button>
+     <button class="btn" id="bSave">Salvar</button>
+     <button class="btn ghost" id="bEdit">Editar texto</button>
+     <button class="btn ghost" id="bReset" hidden>Desfazer edições</button>
+     <button class="btn ghost" id="bNew">Novo em branco</button>
+    </div>
+    <p class="muted" id="pdfHint">No "Gerar PDF", escolha <b>Salvar como PDF</b> na tela de impressão. Depois é só compartilhar no WhatsApp.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- HISTÓRICO -->
+<section class="view" id="v-hist" hidden>
+ <h2>Contratos salvos</h2>
+ <div class="card list" id="histList"></div>
+</section>
+
+<!-- PARTES -->
+<section class="view" id="v-partes" hidden>
+ <h2>Partes</h2>
+ <div class="card">
+  <h3>Meus dados</h3>
+  <p class="muted" style="margin-top:0">Quem você é nos contratos. Entram automaticamente em todo contrato novo.</p>
+  <div class="list" id="meList"></div>
+  <div class="btns"><button class="btn pri" data-newparty="1">Adicionar meus dados</button></div>
+ </div>
+ <div class="card">
+  <h3>Clientes e outras partes</h3>
+  <div class="list" id="partyList"></div>
+  <div class="btns"><button class="btn" data-newparty="0">Adicionar cliente</button></div>
+ </div>
+</section>
+
+<!-- TIMBRADO -->
+<section class="view" id="v-timb" hidden>
+ <h2>Papel timbrado</h2>
+ <div class="card">
+  <p style="margin-top:0">Envie a imagem do timbrado (foto, PNG ou JPG em pé, tamanho A4) ou um PDF. Pode guardar vários, por exemplo um seu e um de cada cliente.</p>
+  <label for="tbFile" class="btn pri" style="display:inline-flex;color:var(--accink)">Enviar timbrado</label>
+  <input type="file" id="tbFile" accept="image/*,application/pdf" hidden>
+  <p class="muted">PDF precisa de internet só no momento do envio (para converter em imagem). Depois funciona offline.</p>
+ </div>
+ <div class="card list" id="tbList"></div>
+</section>
+
+<!-- MAIS -->
+<section class="view" id="v-mais" hidden>
+ <h2>Mais</h2>
+ <div class="card">
+  <h3>Meus modelos</h3>
+  <p class="muted" style="margin-top:0">Modelos que você salvou a partir de um contrato editado.</p>
+  <div class="list" id="myTplList"></div>
+ </div>
+ <div class="card">
+  <h3>Padrões</h3>
+  <div class="row">
+   <div><label for="d-cidade">Cidade padrão</label><input id="d-cidade"></div>
+   <div><label for="d-foro">Foro padrão</label><input id="d-foro"></div>
+  </div>
+  <label for="d-num">Estilo das cláusulas</label><select id="d-num"><option value="num">1. DO OBJETO / 1.1. (como nos seus contratos)</option><option value="ext">CLÁUSULA PRIMEIRA – DO OBJETO</option></select>
+  <label class="chk"><input type="checkbox" id="d-ext"> Escrever valores por extenso, ex.: R$ 250,00 (duzentos e cinquenta reais)</label>
+  <label class="chk"><input type="checkbox" id="d-test"> Sempre incluir testemunhas</label>
+ </div>
+ <div class="card">
+  <h3>Cópia de segurança</h3>
+  <p class="muted" style="margin-top:0">Tudo fica salvo só neste aparelho. Faça uma cópia de vez em quando, ou para passar para outro celular.</p>
+  <div class="btns"><button class="btn" id="bExport">Baixar cópia</button><label class="btn ghost" for="impFile">Restaurar cópia</label><input type="file" id="impFile" accept=".json,application/json" hidden></div>
+ </div>
+ <div class="card">
+  <h3>Aviso</h3>
+  <p class="muted" style="margin:0">Os modelos são uma base prática e podem ser editados. Para negócios de valor alto (imóveis, veículos, valores grandes), vale uma revisão com advogado.</p>
+ </div>
+</section>
+</main>
+
+<nav class="tabs" id="tabs">
+ <button data-v="novo" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15h6"/></svg>Novo</button>
+ <button data-v="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v4H4zM5 8v12h14V8M10 12h4"/></svg>Salvos</button>
+ <button data-v="partes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg>Partes</button>
+ <button data-v="timb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="1.5"/><path d="M4 7.5h16M8 12h8M8 15.5h8"/></svg>Timbrado</button>
+ <button data-v="mais"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Mais</button>
+</nav>
+
+<dialog id="dlg"><div class="in" id="dlgIn"></div></dialog>
+<div id="printArea"></div>
+
+<script src="modelos.js"></script>
+<script>
+{
+/* ---------- armazenamento (IndexedDB, com reserva em localStorage) ---------- */
+const DBN='contratos-app',ST='kv';let idb=null;
+const openDB=()=>new Promise(r=>{try{const q=indexedDB.open(DBN,1);q.onupgradeneeded=()=>q.result.createObjectStore(ST);q.onsuccess=()=>{idb=q.result;r()};q.onerror=()=>r()}catch(e){r()}});
+const get=k=>new Promise(r=>{if(!idb){try{r(JSON.parse(localStorage.getItem(DBN+k)))}catch(e){r(null)}return}const t=idb.transaction(ST).objectStore(ST).get(k);t.onsuccess=()=>r(t.result??null);t.onerror=()=>r(null)});
+const put=(k,v)=>new Promise(r=>{if(!idb){try{localStorage.setItem(DBN+k,JSON.stringify(v))}catch(e){toast('Sem espaço para salvar')}r();return}const t=idb.transaction(ST,'readwrite');t.objectStore(ST).put(v,k);t.oncomplete=r;t.onerror=()=>{toast('Não foi possível salvar');r()}});
+
+const S={partes:[],timb:[],hist:[],meus:[],cfg:{cidade:'',foro:'',test:false,timb:'',num:'num',ext:false},cur:null};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let toastT;function toast(m){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
+
+/* ---------- números por extenso ---------- */
+const U=['','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'];
+const D=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'];
+const C=['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
+function ate999(n){if(n===100)return'cem';const c=Math.floor(n/100),r=n%100,p=[];if(c)p.push(C[c]);if(r<20){if(r)p.push(U[r])}else{p.push(D[Math.floor(r/10)]+(r%10?' e '+U[r%10]:''))}return p.join(' e ')}
+function extenso(n){if(n===0)return'zero';const g=[['',''],['mil','mil'],['milhão','milhões'],['bilhão','bilhões']];const parts=[];let i=0;const grupos=[];while(n>0){grupos.push(n%1000);n=Math.floor(n/1000)}
+ for(i=grupos.length-1;i>=0;i--){const v=grupos[i];if(!v)continue;let s=(i===1&&v===1)?'mil':ate999(v)+(i?' '+(v===1?g[i][0]:g[i][1]):'');parts.push({s,v,i})}
+ return parts.map((p,k)=>{if(k===0)return p.s;const last=k===parts.length-1;const sep=(last&&(p.v<100||p.v%100===0))?' e ':', ';return sep+p.s}).join('').replace(/^, /,'')}
+function reais(v){const n=Math.round(v*100),r=Math.floor(n/100),c=n%100;let s='';if(r){s=extenso(r)+(r===1?' real':((r%1000000===0)?' de reais':' reais'))}if(c){s+=(r?' e ':'')+extenso(c)+(c===1?' centavo':' centavos')}return s||'zero real'}
+const parseMoeda=s=>{if(s==null||s==='')return null;s=String(s).replace(/[^\d,.-]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const v=parseFloat(s);return isNaN(v)?null:v};
+const fmtMoeda=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const fmtData=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);return`${d} de ${MES[m-1]} de ${y}`};
+const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const ORD=['PRIMEIRA','SEGUNDA','TERCEIRA','QUARTA','QUINTA','SEXTA','SÉTIMA','OITAVA','NONA','DÉCIMA','DÉCIMA PRIMEIRA','DÉCIMA SEGUNDA','DÉCIMA TERCEIRA','DÉCIMA QUARTA','DÉCIMA QUINTA','DÉCIMA SEXTA','DÉCIMA SÉTIMA','DÉCIMA OITAVA','DÉCIMA NONA','VIGÉSIMA','VIGÉSIMA PRIMEIRA','VIGÉSIMA SEGUNDA'];
+
+/* ---------- modelos ---------- */
+const allTpl=()=>[...S.meus,...window.MODELOS];
+const tplById=id=>allTpl().find(t=>t.id===id);
+const BASIC=[
+ {k:'servico',l:'Nome do serviço (vira o título do contrato)',d:'Filmagem e Edição de Vídeo'},
+ {k:'executado',l:'Qual serviço será executado',t:'area',d:'captação audiovisual (filmagem) e edição de vídeo'},
+ {k:'horas',l:'Quantas horas de evento ou de serviço',t:'num',d:'4 (quatro)'}];
+const OPC=[
+ {k:'alim',l:'Alimentação',f:[{k:'alimq',l:'Será fornecida alimentação?',t:'sel',o:['Sim, o contratante fornece','Não, fica por conta do contratado']},{k:'alimtx',l:'O que o contratante vai fornecer',t:'area',d:'refeição (almoço ou jantar, conforme o horário), lanche e água'}],
+  txt:v=>/^Sim/.test(v.alimq||'Sim')?'# DA ALIMENTAÇÃO\nO(A) {{PA}} fornecerá ao(à) {{PB}} e à sua equipe, sem custo adicional, {{alimtx}}, durante todo o período de execução dos serviços.':'# DA ALIMENTAÇÃO\nAs despesas com alimentação do(a) {{PB}} e de sua equipe durante a execução dos serviços correrão por conta do(a) próprio(a) {{PB}}, já estando incluídas no valor deste contrato.'},
+ {k:'horaextra',l:'Hora extra',f:[{k:'hextra',l:'Valor da hora extra',t:'moeda'}],
+  txt:v=>'# DO HORÁRIO E DAS HORAS EXTRAS\nO serviço contratado compreende {{horas}} horas de trabalho. O tempo que exceder o contratado, desde que solicitado ou aceito pelo(a) {{PA}}, será cobrado à razão de {{hextra}} por hora ou fração, a ser pago junto com o saldo.'},
+ {k:'desloc',l:'Deslocamento e transporte',f:[{k:'desloc',l:'Quem paga',t:'sel',o:['por conta do(a) CONTRATANTE','por conta do(a) CONTRATADO(A), já incluídas no valor deste contrato','por conta do(a) CONTRATANTE, no valor adicional de {{vdesloc}}']},{k:'vdesloc',l:'Valor do deslocamento (se houver)',t:'moeda'}],
+  txt:v=>'# DO DESLOCAMENTO\nAs despesas de deslocamento e transporte do(a) {{PB}}, de sua equipe e de seus equipamentos até o local dos serviços correrão {{desloc}}.'},
+ {k:'hosp',l:'Hospedagem',f:[{k:'hosp',l:'O que será fornecido',d:'hospedagem em local adequado, com café da manhã, quando o serviço exigir pernoite'}],
+  txt:v=>'# DA HOSPEDAGEM\nO(A) {{PA}} fornecerá ao(à) {{PB}} e à sua equipe {{hosp}}.'},
+ {k:'equip',l:'Equipamentos e energia',f:[{k:'equiptx',l:'Equipamentos usados',t:'area',d:'câmeras, lentes, microfones, iluminação e computador de edição de propriedade do(a) CONTRATADO(A)'}],
+  txt:v=>'# DOS EQUIPAMENTOS\nSerão utilizados {{equiptx}}. O(A) {{PA}} garantirá ponto de energia elétrica e local seguro para os equipamentos, respondendo por danos causados a eles por seus convidados, funcionários ou terceiros sob sua responsabilidade.'},
+ {k:'equipe',l:'Equipe',f:[{k:'equipetx',l:'Quem compõe a equipe',d:'1 (um) cinegrafista/editor'}],
+  txt:v=>'# DA EQUIPE\nOs serviços serão executados por {{equipetx}}, sob responsabilidade do(a) {{PB}}.'},
+ {k:'urgencia',l:'Entrega urgente',f:[{k:'urgtx',l:'Acréscimo para entrega urgente',d:'50% (cinquenta por cento) sobre o valor da edição'}],
+  txt:v=>'# DA ENTREGA URGENTE\nPedidos de entrega em prazo menor que o combinado, se aceitos pelo(a) {{PB}}, terão acréscimo de {{urgtx}}.'},
+ {k:'sigilo',l:'Sigilo',f:[],
+  txt:v=>'# DO SIGILO\nAs partes manterão sigilo sobre informações, valores e materiais não publicados a que tiverem acesso em razão deste contrato.'}];
+const ALLF=[...BASIC,...OPC.flatMap(o=>o.f)];
+const fieldDef=(t,k)=>t.campos.find(c=>c.k===k)||ALLF.find(c=>c.k===k);
+
+/* ---------- qualificação das partes ---------- */
+function endereco(p){return[p.endereco,p.cidade,p.cep?'CEP '+p.cep:''].filter(Boolean).join(', ')}
+function qualif(p){if(!p)return'<span class="falta">[parte não escolhida]</span>';const b=`<b>${esc((p.nome||'').toUpperCase())}</b>`;
+ if(p.tipo==='PJ'){return[b,'pessoa jurídica de direito privado',p.doc&&`inscrita no CNPJ sob o nº ${esc(p.doc)}`,endereco(p)&&`com sede em ${esc(endereco(p))}`,p.rep&&`neste ato representada por ${esc(p.rep)}${p.repdoc?', inscrito(a) no CPF sob o nº '+esc(p.repdoc):''}`].filter(Boolean).join(', ')}
+ return[b,esc(p.nac),esc(p.civil),esc(p.prof),p.rg&&`portador(a) do RG nº ${esc(p.rg)}`,p.doc&&`inscrito(a) no CPF sob o nº ${esc(p.doc)}`,endereco(p)&&`residente e domiciliado(a) em ${esc(endereco(p))}`,p.email&&`e-mail ${esc(p.email)}`].filter(Boolean).join(', ')}
+
+/* ---------- montagem do contrato ---------- */
+function papeis(t,v){return t.livre?[(v.papelA||'CONTRATANTE').toUpperCase(),(v.papelB||'CONTRATADO(A)').toUpperCase()]:t.papeis}
+const nb=s=>s.replace(/ /g,' ');
+function valorCampo(t,k,v){const f=fieldDef(t,k);const raw=v[k];if(!f)return null;
+ if(f.t==='moeda'){const n=parseMoeda(raw);return n==null?null:(S.cfg.ext?`${nb(fmtMoeda(n))} (${reais(n)})`:nb(fmtMoeda(n)))}
+ if(f.t==='data')return raw?fmtData(raw):null;
+ if(raw==null||String(raw).trim()==='')return null;
+ return f.k==='clausulas'?String(raw):String(raw).replace(/\s*\n\s*/g,'; ')}
+function tabela(v){const tot=parseMoeda(v.valor);if(tot==null)return null;const pc=Math.max(0,Math.min(100,parseFloat(String(v.sinal||'0').replace(',','.'))||0));const f=x=>esc(nb(fmtMoeda(x)));
+ const head='<tr><th>Etapa de pagamento</th><th>Descrição</th><th>Condição de pagamento</th><th>Valor</th></tr>';
+ let rows='';if(pc>0&&pc<100){const si=Math.round(tot*pc)/100,sa=Math.round((tot-si)*100)/100;rows=`<tr><td>Sinal (${pc}%)</td><td>Garantia de reserva de data, horário e mobilização técnica</td><td>Pago antecipadamente, antes do início do serviço</td><td>${f(si)}</td></tr><tr><td>Saldo restante (${100-pc}%)</td><td>Quitação e liberação do material finalizado</td><td>Pago obrigatoriamente no ato da entrega do material editado</td><td>${f(sa)}</td></tr>`}
+ else rows=`<tr><td>Pagamento único</td><td>Valor integral dos serviços</td><td>${pc>=100?'Pago antecipadamente, antes do início do serviço':'Pago no ato da entrega do material editado'}</td><td>${f(tot)}</td></tr>`;
+ return`<table class="pay">${head}${rows}<tr class="tot"><td>VALOR TOTAL</td><td>Valor integral da prestação dos serviços</td><td>-</td><td>${f(tot)}</td></tr></table>`}
+function build(c){const t=tplById(c.tpl);if(!t)return'';const v=c.vals||{};const A=S.partes.find(p=>p.id===c.a),B=S.partes.find(p=>p.id===c.b);const [PA,PB]=papeis(t,v);
+ const MK='\u0001',MK2='\u0002';
+ const sub=s=>s.replace(/\{\{([\w.]+)\}\}/g,(m,k)=>{
+  if(k==='PA')return PA;if(k==='PB')return PB;
+  if(k==='A')return MK+'A'+MK2;if(k==='B')return MK+'B'+MK2;if(k==='tabela')return MK+'T'+MK2;
+  if(k==='A.nome')return(A?.nome||'______').toUpperCase();if(k==='B.nome')return(B?.nome||'______').toUpperCase();
+  const val=valorCampo(t,k,v);
+  if(val==null){const f=fieldDef(t,k);return MK+'F'+(f?f.l:k)+MK2}
+  return val});
+ let corpo=t.corpo;
+ if(!t.doc){OPC.forEach(o=>{if(c.opc&&c.opc[o.k])corpo+='\n'+o.txt(v)});(c.extras||[]).forEach(x=>{if((x.t||'').trim()||(x.x||'').trim())corpo+='\n# '+(x.t||'CLÁUSULA ADICIONAL').toUpperCase()+'\n'+(x.x||'')})}
+ let txt=sub(sub(corpo));
+ const tb=tabela(v);
+ const fin=s=>esc(s).replace(new RegExp(MK+'(A|B|F|T)([^'+MK2+']*)'+MK2,'g'),(m,tp,x)=>tp==='A'?qualif(A):tp==='B'?qualif(B):tp==='T'?(tb||`<span class="falta">[preencha o valor total]</span>`):`<span class="falta">[${esc(x)}]</span>`);
+ const svc=(v.servico||'').trim();
+ let title=t.livre?(v.titulo||'Contrato'):t.doc?'Recibo':(t.tituloServico&&svc?'Contrato de Prestação de Serviços de '+svc:'Contrato de '+t.nome.replace(/ \(.*\)/,''));
+ let h=`<h1>${esc(title)}</h1>`;
+ if(t.doc){const n=parseMoeda(v.valor);if(n!=null)h=`<h1>RECIBO · ${esc(nb(fmtMoeda(n)))}</h1>`}
+ const numS=S.cfg.num!=='ext';
+ if(!t.doc){if(numS)h+=`<p><b>${esc(PA)}:</b> ${qualif(A)}.</p><p><b>${esc(PB)}:</b> ${qualif(B)}.</p><p>As partes acima identificadas têm, entre si, justo e acertado o presente ${esc(title.replace(/^Contrato/,'Contrato'))}, que se regerá pelas cláusulas e condições seguintes:</p>`;
+  else h+=`<p>Pelo presente instrumento particular, de um lado, ${qualif(A)}, doravante denominado(a) simplesmente <b>${esc(PA)}</b>, e, de outro lado, ${qualif(B)}, doravante denominado(a) simplesmente <b>${esc(PB)}</b>, têm entre si, justo e contratado, o que segue, mediante as cláusulas e condições abaixo:</p>`}
+ let n=0,m=0;const head=tt=>numS?`${n}. ${tt}`:`CLÁUSULA ${ORD[n-1]||n+'ª'} – ${tt}`;
+ const para=l=>{if(l.trim()===MK+'T'+MK2)return fin(l);if(t.doc||!n)return`<p>${fin(l)}</p>`;m++;return`<p>${numS?`<b>${n}.${m}.</b> `:''}${fin(l)}</p>`};
+ txt.split('\n').map(l=>l.trim()).filter(Boolean).forEach(l=>{if(l.startsWith('#')){n++;m=0;h+=`<h4>${head(fin(l.replace(/^#+\s*/,'')))}</h4>`}else h+=para(l)});
+ if(!t.doc){const foro=c.foro||'______';n++;m=0;h+=`<h4>${head('DO FORO')}</h4>`+para(`Para dirimir quaisquer dúvidas ou litígios decorrentes deste instrumento, as partes elegem o Foro da Comarca de ${foro}, com renúncia a qualquer outro, por mais privilegiado que seja.`)+`<p>E, por estarem assim justas e acertadas, as partes assinam o presente instrumento${c.test?', na presença das testemunhas abaixo':''}.</p>`}
+ h+=`<p class="local">${esc(c.cidade||'______')}, ${esc(fmtData(c.data)||'____ de __________ de ______')}.</p>`;
+ const sig=(p,r)=>`<div><b>${esc(r)}</b><br>${esc(p?.nome||' ')}<small>${p?.doc?(p.tipo==='PJ'?'CNPJ: ':'CPF: ')+esc(p.doc):''}</small></div>`;
+ if(t.doc)h+=`<div class="ass um">${sig(B,PB)}</div>`;else h+=`<div class="ass um">${sig(A,PA)}</div><div class="ass um">${sig(B,PB)}</div>`;
+ if(c.test&&!t.doc)h+=`<div class="ass"><div>Testemunha 1<small>Nome e CPF</small></div><div>Testemunha 2<small>Nome e CPF</small></div></div>`;
+ return h}
+
+/* ---------- tela Novo ---------- */
+let tplOpen=false;
+function defVals(fs,vals){fs.forEach(f=>{if(vals[f.k]==null||vals[f.k]==='')vals[f.k]=f.d??(f.t==='sel'?f.o[0]:'')});return vals}
+function blank(){const me=S.partes.find(p=>p.eu);const c={id:uid(),tpl:'',vals:defVals(ALLF,{}),opc:{},extras:[],a:'',b:'',cidade:S.cfg.cidade,foro:S.cfg.foro,data:hoje(),test:S.cfg.test,timb:S.cfg.timb,html:null,me:me?.id||''};return c}
+function setTpl(id){const c=S.cur,t=tplById(id),first=!c.tpl;c.tpl=id;if(t.basico){const defs=new Set(allTpl().flatMap(x=>x.basico?Object.values(x.basico):[]).concat(BASIC.map(f=>f.d)));for(const k in t.basico){if(!c.vals[k]||defs.has(c.vals[k]))c.vals[k]=t.basico[k]}}c.vals=defVals(t.campos,{...c.vals});
+ if(first||!c.opc||!Object.keys(c.opc).length){c.opc={};(t.opcPadrao||[]).forEach(k=>c.opc[k]=true)}
+ const me=S.partes.find(p=>p.eu);const other=c.a&&c.a!==me?.id?c.a:(c.b&&c.b!==me?.id?c.b:'');
+ if(me){if(t.eu===0){c.a=me.id;c.b=other}else{c.b=me.id;c.a=other}}
+ c.html=null;tplOpen=false;renderNovo()}
+function renderTplPicker(){const el=$('tplPicker');if(!tplOpen&&S.cur.tpl){el.innerHTML='';return}
+ const cats=[...new Set(allTpl().map(t=>t.cat))];
+ el.innerHTML=cats.map(cat=>`<div class="cat">${esc(cat)}</div><div class="tplgrid">${allTpl().filter(t=>t.cat===cat).map(t=>`<button class="tpl" data-tpl="${esc(t.id)}" aria-pressed="${t.id===S.cur.tpl}"><b>${esc(t.nome)}</b><span>${esc(t.papeis.join(' × '))}</span></button>`).join('')}</div>`).join('')}
+function partyOpts(sel){return`<option value="">Escolher…</option>`+S.partes.map(p=>`<option value="${esc(p.id)}"${p.id===sel?' selected':''}>${esc(p.nome)}${p.eu?' (eu)':''}</option>`).join('')+`<option value="__new">+ Pessoa nova (digitar abaixo)</option>`}
+function inputFor(f,v,pre){const id=(pre||'f-')+f.k;v=v??'';
+ if(f.t==='area')return`<textarea id="${id}" data-k="${f.k}" rows="${f.rows||3}">${esc(v)}</textarea>`;
+ if(f.t==='sel')return`<select id="${id}" data-k="${f.k}">${f.o.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+ if(f.t==='data')return`<input id="${id}" data-k="${f.k}" type="date" value="${esc(v)}">`;
+ if(f.t==='moeda')return`<input id="${id}" data-k="${f.k}" inputmode="decimal" placeholder="Ex.: 250,00" value="${esc(v)}">`;
+ return`<input id="${id}" data-k="${f.k}" value="${esc(v)}">`}
+const fieldsHtml=(fs,vals,pre)=>`<div class="row">`+fs.map(f=>`<div style="${f.t==='area'||f.t==='sel'?'grid-column:1/-1':''}"><label for="${(pre||'f-')+f.k}">${esc(f.l)}</label>${inputFor(f,vals[f.k],pre)}</div>`).join('')+`</div>`;
+function sideHtml(side,role,pid){const p=S.partes.find(x=>x.id===pid)||{};const q=(k,l,full)=>`<div style="${full?'grid-column:1/-1':''}"><label for="ps-${side}-${k}">${l}</label><input id="ps-${side}-${k}" data-ps="${side}" data-pf="${k}" value="${esc(p[k]||'')}"></div>`;
+ return`<div class="side"><h4>${esc(role)}</h4><label for="p-${side}">Escolher alguém já cadastrado</label><select id="p-${side}">${partyOpts(pid)}</select><div class="row">${q('nome','Nome completo / razão social',1)}${q('doc','CPF ou CNPJ')}${q('prof','Profissão (opcional)')}${q('endereco','Onde reside (endereço completo)',1)}</div></div>`}
+function renderNovo(){const c=S.cur,t=tplById(c.tpl);
+ $('tplName').textContent=t?t.nome:'Escolha um modelo';$('tplToggle').hidden=!t;$('tplToggle').textContent=tplOpen?'Fechar':'Trocar';renderTplPicker();
+ $('basics').innerHTML=fieldsHtml(BASIC,c.vals,'b-');
+ const [PA,PB]=t?papeis(t,c.vals):['CONTRATANTE','CONTRATADO(A)'];
+ $('partySel').innerHTML=sideHtml('a',PA,c.a)+sideHtml('b',PB,c.b)+`<div class="btns" style="margin-top:8px"><button class="btn ghost" id="bSwap">Inverter partes</button></div>`;
+ $('fields').innerHTML=t?fieldsHtml(t.campos,c.vals):'<p class="muted">Escolha o tipo de contrato acima.</p>';
+ $('opts').innerHTML=OPC.map(o=>`<div class="opt"><label class="chk"><input type="checkbox" data-opc="${o.k}"${c.opc?.[o.k]?' checked':''}> ${esc(o.l)}</label>${c.opc?.[o.k]&&o.f.length?`<div class="body">${fieldsHtml(o.f,c.vals,'o-')}</div>`:''}</div>`).join('');
+ renderXtras();
+ $('g-cidade').value=c.cidade||'';$('g-foro').value=c.foro||'';$('g-data').value=c.data||'';$('g-test').checked=!!c.test;
+ $('g-timb').innerHTML=`<option value="">Sem timbrado (folha branca)</option>`+S.timb.map(x=>`<option value="${esc(x.id)}"${x.id===c.timb?' selected':''}>${esc(x.nome)}</option>`).join('');
+ renderPreview()}
+function renderXtras(){const c=S.cur;$('xtras').innerHTML=(c.extras||[]).map((x,i)=>`<div class="xtra"><label for="x-t-${i}">Título da cláusula</label><input id="x-t-${i}" data-xi="${i}" data-xf="t" value="${esc(x.t)}" placeholder="Ex.: DO FIGURINO"><label for="x-x-${i}">Texto</label><textarea id="x-x-${i}" data-xi="${i}" data-xf="x" rows="3" placeholder="Escreva a cláusula. Pode usar CONTRATANTE e CONTRATADO normalmente.">${esc(x.x)}</textarea><div class="btns" style="margin-top:8px"><button class="btn danger" data-xdel="${i}">Remover</button></div></div>`).join('')||'<p class="muted" style="margin:0">Nenhuma. Use para algo que os modelos não cobrem.</p>'}
+let saveT;function saveParties(){clearTimeout(saveT);saveT=setTimeout(()=>{put('partes',S.partes);renderPartes()},500)}
+function curTimb(){return S.timb.find(x=>x.id===S.cur.timb)||null}
+function renderPreview(){const c=S.cur,doc=$('doc'),tb=curTimb(),sh=$('sheet');
+ if(!c.tpl){doc.innerHTML='<h1>Seu contrato aparece aqui</h1><p style="text-align:center">Escolha um modelo para começar.</p>';}
+ else if(c.html&&!editing)doc.innerHTML=c.html;else if(!editing)doc.innerHTML=build(c);
+ const m=tb?tb.m:{t:25,b:25,l:22,r:22};
+ sh.style.backgroundImage=tb?`url(${tb.img})`:'none';
+ doc.style.padding=`${m.t}mm ${m.r}mm ${m.b}mm ${m.l}mm`;
+ sh.style.minHeight='297mm';
+ $('bReset').hidden=!c.html;scalePaper()}
+function scalePaper(){const w=$('paperwrap').clientWidth-24,sh=$('sheet'),ps=$('paperscale');const sw=sh.offsetWidth;if(!sw)return;const k=Math.min(1,w/sw);ps.style.transform=`scale(${k})`;ps.style.height=(sh.offsetHeight*k)+'px';ps.style.width=sw+'px'}
+const ro=new ResizeObserver(()=>scalePaper());ro.observe($('paperwrap'));
+
+let editing=false;
+function toggleEdit(){const doc=$('doc');if(!S.cur.tpl)return;editing=!editing;doc.contentEditable=editing;$('prevCard').classList.toggle('editing',editing);$('bEdit').textContent=editing?'Concluir edição':'Editar texto';
+ if(editing){doc.focus()}else{S.cur.html=doc.innerHTML;renderPreview();toast('Edição guardada. Toque em Salvar para manter.')}}
+
+/* eventos da tela Novo */
+$('tplToggle').onclick=()=>{tplOpen=!tplOpen;renderNovo()};
+$('tplPicker').onclick=e=>{const b=e.target.closest('[data-tpl]');if(!b)return;if(S.cur.html&&!confirmInline(b,'Trocar o modelo apaga suas edições de texto. Toque de novo para confirmar.'))return;setTpl(b.dataset.tpl)};
+let pend=null;function confirmInline(el,msg){if(pend===el){pend=null;return true}pend=el;toast(msg);setTimeout(()=>{if(pend===el)pend=null},4000);return false}
+function warnEdits(){if(S.cur.html){toast('A folha tem edições manuais. Use "Desfazer edições" para aplicar as mudanças do formulário.')}}
+$('v-novo').addEventListener('input',e=>{const el=e.target,c=S.cur;
+ if(el.dataset.ps){const side=el.dataset.ps;let p=S.partes.find(x=>x.id===c[side]);if(!p){p={id:uid(),tipo:'PF',eu:false,nome:''};S.partes.push(p);c[side]=p.id;const sel=$('p-'+side);sel.insertAdjacentHTML('beforeend','');}
+  p[el.dataset.pf]=el.value;if(el.dataset.pf==='doc')p.tipo=el.value.replace(/\D/g,'').length>11?'PJ':'PF';
+  ['a','b'].forEach(sd=>{const sel=$('p-'+sd);if(sel)sel.innerHTML=partyOpts(c[sd])});saveParties();warnOnce();renderPreview();return}
+ if(el.dataset.xi!=null){c.extras[+el.dataset.xi][el.dataset.xf]=el.value;warnOnce();renderPreview();return}
+ if(el.dataset.opc){c.opc[el.dataset.opc]=el.checked;warnOnce();renderNovo();return}
+ if(el.dataset.k){c.vals[el.dataset.k]=el.value}
+ else if(el.id==='g-cidade')c.cidade=el.value;else if(el.id==='g-foro')c.foro=el.value;else if(el.id==='g-data')c.data=el.value;else if(el.id==='g-test')c.test=el.checked;else if(el.id==='g-timb')c.timb=el.value;else return;
+ if(el.dataset.k&&el.closest('#fields')&&(el.dataset.k==='papelA'||el.dataset.k==='papelB')){}
+ if(el.id!=='g-timb')warnOnce();renderPreview()});
+let warned=false;function warnOnce(){if(S.cur.html&&!warned){warned=true;warnEdits()}}
+$('v-novo').addEventListener('change',e=>{const el=e.target,c=S.cur;
+ if(el.id==='p-a'||el.id==='p-b'){if(el.value==='__new'){c[el.id==='p-a'?'a':'b']='';warnOnce();renderNovo();$(el.id==='p-a'?'ps-a-nome':'ps-b-nome').focus();return}c[el.id==='p-a'?'a':'b']=el.value;warnOnce();renderNovo()}
+ if(el.id==='g-timb'){c.timb=el.value;renderPreview()}});
+$('partySel').addEventListener('click',e=>{if(e.target.id==='bSwap'){const c=S.cur;[c.a,c.b]=[c.b,c.a];warnOnce();renderNovo()}});
+$('bAddX').onclick=()=>{S.cur.extras=S.cur.extras||[];S.cur.extras.push({t:'',x:''});renderXtras();const i=S.cur.extras.length-1;$('x-t-'+i).focus()};
+$('xtras').addEventListener('click',e=>{const b=e.target.closest('[data-xdel]');if(!b)return;S.cur.extras.splice(+b.dataset.xdel,1);renderXtras();renderPreview()});
+$('bEdit').onclick=toggleEdit;
+$('bReset').onclick=e=>{if(!confirmInline(e.target,'Toque de novo para voltar ao texto do modelo.'))return;S.cur.html=null;warned=false;renderPreview()};
+$('bNew').onclick=e=>{if(!confirmInline(e.target,'Toque de novo para começar um contrato novo.'))return;if(editing)toggleEdit();S.cur=blank();warned=false;tplOpen=true;renderNovo();window.scrollTo(0,0)};
+$('bSave').onclick=async()=>{if(editing)toggleEdit();const c=S.cur;if(!c.tpl)return toast('Escolha um modelo primeiro');c.upd=Date.now();const i=S.hist.findIndex(h=>h.id===c.id);const copy=JSON.parse(JSON.stringify(c));if(i>=0)S.hist[i]=copy;else S.hist.unshift(copy);await put('hist',S.hist);renderHist();toast('Contrato salvo')};
+$('bPdf').onclick=()=>{if(editing)toggleEdit();const c=S.cur;if(!c.tpl)return toast('Escolha um modelo primeiro');
+ const tb=curTimb(),m=tb?tb.m:{t:25,b:25,l:22,r:22};const html=c.html||build(c);
+ $('printArea').innerHTML=(tb?`<img class="pbg" src="${tb.img}" alt="">`:'')+`<table class="pt"><thead><tr><td><div style="height:${m.t}mm"></div></td></tr></thead><tfoot><tr><td><div style="height:${m.b}mm"></div></td></tr></tfoot><tbody><tr><td><div class="doc" style="padding:0 ${m.r}mm 0 ${m.l}mm">${html}</div></td></tr></tbody></table>`;
+ const old=document.title;const A=S.partes.find(p=>p.id===c.a),B=S.partes.find(p=>p.id===c.b);const other=(c.a===c.me?B:A)||A||B;document.title=(tplById(c.tpl).nome+' - '+(other?.nome||'')).replace(/[\\/:*?"<>|]/g,'');
+ const done=()=>{document.title=old};window.addEventListener('afterprint',done,{once:true});
+ const imgs=[...$('printArea').querySelectorAll('img')];Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>{try{window.print()}catch(e){toast('Este navegador não abriu a impressão')}})};
+
+/* ---------- histórico ---------- */
+function renderHist(){const el=$('histList');if(!S.hist.length){el.innerHTML='<div class="empty">Nenhum contrato salvo ainda. Monte um na aba Novo e toque em Salvar.</div>';return}
+ el.innerHTML=S.hist.map(h=>{const t=tplById(h.tpl),A=S.partes.find(p=>p.id===h.a),B=S.partes.find(p=>p.id===h.b);const other=h.a===h.me?B:A;return`<div class="item"><div class="t"><b>${esc(t?.nome||'Modelo removido')}</b><span class="muted">${esc(other?.nome||A?.nome||'')} · ${esc(fmtData(h.data))}</span></div><button class="btn ghost" data-open="${esc(h.id)}">Abrir</button><button class="btn ghost" data-dup="${esc(h.id)}" title="Duplicar">Copiar</button><button class="btn danger" data-del="${esc(h.id)}" aria-label="Apagar">✕</button></div>`}).join('')}
+$('histList').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.open){S.cur=JSON.parse(JSON.stringify(S.hist.find(h=>h.id===b.dataset.open)));warned=false;tplOpen=false;show('novo');renderNovo()}
+ if(b.dataset.dup){const c=JSON.parse(JSON.stringify(S.hist.find(h=>h.id===b.dataset.dup)));c.id=uid();c.data=hoje();S.cur=c;warned=false;tplOpen=false;show('novo');renderNovo();toast('Cópia aberta. Ajuste e salve.')}
+ if(b.dataset.del){if(!confirmInline(b,'Toque de novo no ✕ para apagar.'))return;S.hist=S.hist.filter(h=>h.id!==b.dataset.del);await put('hist',S.hist);renderHist();toast('Apagado')}};
+
+/* ---------- partes ---------- */
+const PF=[['nome','Nome completo'],['doc','CPF'],['rg','RG'],['nac','Nacionalidade','brasileiro(a)'],['civil','Estado civil'],['prof','Profissão'],['endereco','Endereço (rua, nº, bairro)'],['cidade','Cidade/UF'],['cep','CEP'],['email','E-mail'],['tel','Telefone']];
+const PJ=[['nome','Razão social'],['doc','CNPJ'],['endereco','Endereço (rua, nº, bairro)'],['cidade','Cidade/UF'],['cep','CEP'],['rep','Representante legal (nome)'],['repdoc','CPF do representante'],['email','E-mail'],['tel','Telefone']];
+function partyDialog(id,eu,cb){const p=id?{...S.partes.find(x=>x.id===id)}:{id:uid(),tipo:'PF',eu,nac:'brasileiro(a)'};const dlg=$('dlg');
+ const draw=()=>{const F=p.tipo==='PJ'?PJ:PF;$('dlgIn').innerHTML=`<h3>${id?'Editar':'Nova'} parte</h3><div class="seg"><button data-tp="PF" aria-pressed="${p.tipo==='PF'}">Pessoa física</button><button data-tp="PJ" aria-pressed="${p.tipo==='PJ'}">Empresa / MEI</button></div><form id="pf"><div class="row">${F.map(([k,l])=>`<div style="${k==='endereco'||k==='nome'?'grid-column:1/-1':''}"><label for="pp-${k}">${l}</label><input id="pp-${k}" name="${k}" value="${esc(p[k]||'')}"${k==='nome'?' required':''}></div>`).join('')}</div><label class="chk"><input type="checkbox" name="eu"${p.eu?' checked':''}> Estes são os meus dados</label><div class="btns"><button class="btn pri" type="submit">Salvar</button><button class="btn ghost" type="button" id="pcancel">Cancelar</button></div></form>`;
+  $('dlgIn').querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{$('pf').querySelectorAll('input[name]').forEach(i=>{if(i.type!=='checkbox')p[i.name]=i.value});p.tipo=b.dataset.tp;draw()});
+  $('pcancel').onclick=()=>dlg.close();
+  $('pf').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target);(p.tipo==='PJ'?PJ:PF).forEach(([k])=>p[k]=(fd.get(k)||'').trim());p.eu=fd.get('eu')==='on';
+   if(p.eu)S.partes.forEach(x=>{if(x.id!==p.id)x.eu=false});const i=S.partes.findIndex(x=>x.id===p.id);if(i>=0)S.partes[i]=p;else S.partes.push(p);await put('partes',S.partes);dlg.close();renderPartes();if(cb)cb(p.id);else renderNovo();toast('Dados salvos')}};
+ draw();dlg.showModal()}
+function partyRow(p){return`<div class="item"><div class="t"><b>${esc(p.nome)}${p.eu?'<span class="tag">eu</span>':''}</b><span class="muted">${p.tipo==='PJ'?'CNPJ':'CPF'} ${esc(p.doc||'não informado')}${p.cidade?' · '+esc(p.cidade):''}</span></div><button class="btn ghost" data-edp="${esc(p.id)}">Editar</button><button class="btn danger" data-delp="${esc(p.id)}" aria-label="Apagar">✕</button></div>`}
+function renderPartes(){const me=S.partes.filter(p=>p.eu),ot=S.partes.filter(p=>!p.eu);$('meList').innerHTML=me.length?me.map(partyRow).join(''):'<div class="empty">Cadastre seus dados uma vez e eles entram em todos os contratos.</div>';$('partyList').innerHTML=ot.length?ot.map(partyRow).join(''):'<div class="empty">Nenhum cliente cadastrado.</div>'}
+$('v-partes').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.newparty!=null)partyDialog(null,b.dataset.newparty==='1');if(b.dataset.edp)partyDialog(b.dataset.edp);if(b.dataset.delp){if(!confirmInline(b,'Toque de novo no ✕ para apagar esta parte.'))return;S.partes=S.partes.filter(p=>p.id!==b.dataset.delp);await put('partes',S.partes);renderPartes();renderNovo()}};
+
+/* ---------- timbrado ---------- */
+function loadImg(src){return new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=src})}
+async function toA4(img){const cv=document.createElement('canvas');const W=1240,H=1754;cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(img,0,0,W,H);return cv.toDataURL('image/jpeg',.88)}
+function loadPdfJs(){return new Promise((r,j)=>{if(window.pdfjsLib)return r();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';r()};s.onerror=()=>j(new Error('sem internet'));document.head.appendChild(s)})}
+$('tbFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;toast('Processando…');let data;
+ try{if(f.type==='application/pdf'){await loadPdfJs();const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;const pg=await pdf.getPage(1);const vp=pg.getViewport({scale:1});const sc=1240/vp.width;const v2=pg.getViewport({scale:sc});const cv=document.createElement('canvas');cv.width=v2.width;cv.height=v2.height;await pg.render({canvasContext:cv.getContext('2d'),viewport:v2}).promise;data=await toA4(await loadImg(cv.toDataURL()))}
+  else{const url=URL.createObjectURL(f);data=await toA4(await loadImg(url));URL.revokeObjectURL(url)}}
+ catch(err){toast(f.type==='application/pdf'?'Para PDF é preciso internet no envio. Ou envie uma imagem (print) do timbrado.':'Não consegui ler esse arquivo');return}
+ const t={id:uid(),nome:f.name.replace(/\.[^.]+$/,''),img:data,m:{t:40,b:30,l:22,r:22}};S.timb.push(t);if(!S.cfg.timb){S.cfg.timb=t.id;await put('cfg',S.cfg)}if(!S.cur.timb)S.cur.timb=t.id;await put('timb',S.timb);renderTimb();renderNovo();toast('Timbrado salvo. Ajuste as margens abaixo.')};
+function renderTimb(){const el=$('tbList');if(!S.timb.length){el.innerHTML='<div class="empty">Nenhum timbrado ainda. Sem timbrado, o contrato sai em folha branca.</div>';return}
+ el.innerHTML=S.timb.map(t=>`<div class="item" style="align-items:flex-start;flex-wrap:wrap"><img class="tbthumb" src="${t.img}" alt=""><div class="t" style="min-width:200px"><label for="tn-${t.id}" style="margin-top:0">Nome</label><input id="tn-${t.id}" data-tbn="${t.id}" value="${esc(t.nome)}"><div class="row" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[['t','Topo'],['b','Rodapé'],['l','Esq.'],['r','Dir.']].map(([k,l])=>`<div><label for="tm-${t.id}-${k}">${l} (mm)</label><input id="tm-${t.id}-${k}" data-tbm="${t.id}" data-mk="${k}" inputmode="numeric" value="${t.m[k]}"></div>`).join('')}</div><p class="muted" style="margin:6px 0 0">Margens: espaço livre para o texto não ficar em cima do cabeçalho e do rodapé do timbrado.</p><div class="btns"><button class="btn ghost" data-tbdef="${t.id}">${S.cfg.timb===t.id?'★ Padrão':'Tornar padrão'}</button><button class="btn danger" data-tbdel="${t.id}">Apagar</button></div></div></div>`).join('')}
+$('tbList').addEventListener('input',async e=>{const el=e.target;if(el.dataset.tbn){S.timb.find(t=>t.id===el.dataset.tbn).nome=el.value}else if(el.dataset.tbm){const n=parseFloat(el.value);if(isNaN(n))return;S.timb.find(t=>t.id===el.dataset.tbm).m[el.dataset.mk]=n}else return;await put('timb',S.timb);renderNovo()});
+$('tbList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tbdef){S.cfg.timb=b.dataset.tbdef;await put('cfg',S.cfg);renderTimb();toast('Timbrado padrão definido')}
+ if(b.dataset.tbdel){if(!confirmInline(b,'Toque de novo em Apagar para confirmar.'))return;S.timb=S.timb.filter(t=>t.id!==b.dataset.tbdel);if(S.cfg.timb===b.dataset.tbdel){S.cfg.timb='';await put('cfg',S.cfg)}if(S.cur.timb===b.dataset.tbdel)S.cur.timb='';await put('timb',S.timb);renderTimb();renderNovo()}});
+
+/* ---------- meus modelos ---------- */
+function renderMyTpl(){const el=$('myTplList');el.innerHTML=(S.meus.length?S.meus.map(t=>`<div class="item"><div class="t"><b>${esc(t.nome)}</b><span class="muted">baseado em ${esc(t.base||'modelo')}</span></div><button class="btn danger" data-deltpl="${esc(t.id)}">Apagar</button></div>`).join(''):'<div class="empty">Edite o texto de um contrato e toque em "Salvar como meu modelo" para reutilizar.</div>')+`<div class="btns"><button class="btn" id="bSaveTpl">Salvar contrato atual como meu modelo</button></div>`}
+$('myTplList').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='bSaveTpl'){const c=S.cur,t=tplById(c.tpl);if(!t)return toast('Monte um contrato na aba Novo primeiro');const nome=(t.nome.replace(/ \(meu\)$/,''))+' (meu)';
+  let corpo=t.corpo;if(c.html){const tmp=document.createElement('div');tmp.innerHTML=c.html;const parts=[];tmp.querySelectorAll('h4,p').forEach((n,i)=>{if(n.classList.contains('local'))return;const tx=n.textContent.trim();if(n.tagName==='H4'){if(/– DO FORO$/.test(tx))return;if(/DO FORO$/.test(tx))return;parts.push('# '+tx.replace(/^CLÁUSULA [^–]+– /,'').replace(/^\d+\.\s*/,''))}else{if(n.closest('td'))return;parts.push(tx.replace(/^\d+\.\d+\.\s*/,''))}});
+   const first=parts.findIndex(x=>x.startsWith('#'));const foroIdx=parts.findIndex(x=>/^(Fica eleito o foro|Para dirimir)/.test(x));corpo=parts.slice(first<0?0:first,foroIdx<0?undefined:foroIdx).join('\n')}
+  const nt={...JSON.parse(JSON.stringify(t)),id:'meu-'+uid(),nome,cat:'Meus modelos',corpo,base:t.nome};S.meus.push(nt);await put('meus',S.meus);renderMyTpl();toast('Modelo salvo em "Meus modelos"')}
+ if(b.dataset.deltpl){if(!confirmInline(b,'Toque de novo para apagar o modelo.'))return;S.meus=S.meus.filter(t=>t.id!==b.dataset.deltpl);await put('meus',S.meus);renderMyTpl()}};
+
+/* ---------- padrões e cópia ---------- */
+function renderCfg(){$('d-cidade').value=S.cfg.cidade||'';$('d-foro').value=S.cfg.foro||'';$('d-test').checked=!!S.cfg.test;$('d-num').value=S.cfg.num||'num';$('d-ext').checked=!!S.cfg.ext}
+['d-cidade','d-foro','d-test','d-num','d-ext'].forEach(id=>$(id).addEventListener('input',async()=>{S.cfg.cidade=$('d-cidade').value;S.cfg.foro=$('d-foro').value;S.cfg.test=$('d-test').checked;S.cfg.num=$('d-num').value;S.cfg.ext=$('d-ext').checked;await put('cfg',S.cfg);renderPreview()}));
+$('bExport').onclick=()=>{const data=JSON.stringify({app:'meus-contratos',v:1,partes:S.partes,timb:S.timb,hist:S.hist,meus:S.meus,cfg:S.cfg});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='contratos-backup-'+hoje()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
+$('impFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='meus-contratos')throw 0;for(const k of['partes','timb','hist','meus','cfg']){if(d[k]){S[k]=d[k];await put(k,d[k])}}S.cur=blank();renderAll();toast('Cópia restaurada')}catch(err){toast('Arquivo de cópia inválido')}};
+
+/* ---------- navegação ---------- */
+function show(v){document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));window.scrollTo(0,0);if(v==='novo')requestAnimationFrame(scalePaper)}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
+function renderAll(){renderNovo();renderHist();renderPartes();renderTimb();renderMyTpl();renderCfg()}
+const net=()=>{$('offline').textContent=navigator.onLine?'':'offline'};addEventListener('online',net);addEventListener('offline',net);
+
+/* ---------- início ---------- */
+(async()=>{await openDB();for(const k of['partes','timb','hist','meus']){S[k]=(await get(k))||[]}S.cfg={...S.cfg,...((await get('cfg'))||{})};
+ S.cur=blank();setTpl('audiovisual');renderAll();net();
+ if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})})();
+}
+</script>
+</body>
+</html>
